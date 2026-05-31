@@ -1,0 +1,123 @@
+metadata:
+  project_name: "Centro de Entretenimiento Infantil (La Florida)"
+  currency: "CLP"
+  evaluation_years: 5
+  discount_rate_pct: 12.0
+  months_setup: 2 # Meses de adecuación inicial (sin ingresos)
+
+financing:
+  total_investment: 100000000
+  own_capital: 0
+  annual_rate_pct: 13.8
+  term_months: 60
+  grace_period_months: 2 # Meses sin pagar crédito
+
+drivers:
+  # Estas son las variables clave que cambian entre escenarios
+  - id: "ninos_dia_semana"
+    name: "Niños por Día (Mar-Vie)"
+    unit: "niños"
+    default: 7.0
+  - id: "ninos_10min_finde"
+    name: "Niños cada 10 min (Sab-Dom)"
+    unit: "niños"
+    default: 2.0
+
+scenarios:
+  - name: "Pesimista"
+    values:
+      ninos_dia_semana: 5.0
+      ninos_10min_finde: 1.0
+  - name: "Base"
+    values:
+      ninos_dia_semana: 7.0
+      ninos_10min_finde: 2.0
+  - name: "Optimista"
+    values:
+      ninos_dia_semana: 10.0
+      ninos_10min_finde: 4.0
+
+items:
+  # === INGRESOS ===
+  - id: "ingreso_semana"
+    name: "Venta Entradas (Semana)"
+    type: "income"
+    behavior: "variable"
+    unit_value: 7000
+    # Fórmula evaluable dinámicamente usando los drivers
+    quantity_formula: "ninos_dia_semana * 16" 
+    grace_period: 0
+    
+  - id: "ingreso_finde"
+    name: "Venta Entradas (Fin de Semana)"
+    type: "income"
+    behavior: "variable"
+    unit_value: 8500
+    quantity_formula: "ninos_10min_finde * 60 * 8" # 6 bloques/hora * 10 horas * 8 días
+    grace_period: 0
+
+  - id: "ingreso_snacks"
+    name: "Venta Snacks y Otros"
+    type: "income"
+    behavior: "variable"
+    unit_value: 1500
+    quantity_formula: "(ninos_dia_semana * 16) + (ninos_10min_finde * 60 * 8)"
+    grace_period: 0
+
+  # === EGRESOS FIJOS ===
+  - id: "arriendo"
+    name: "Arriendo y Gastos Comunes"
+    type: "cost"
+    behavior: "fixed"
+    amount: 3000000
+    periodicity: "monthly"
+    grace_period: 1 # 1 mes de gracia de arriendo
+
+  - id: "sueldos"
+    name: "Sueldos (Admin + Monitores)"
+    type: "cost"
+    behavior: "fixed"
+    amount: 2500000
+    periodicity: "monthly"
+    apply_during_setup: false # No se paga durante los meses de adecuación
+
+  - id: "servicios"
+    name: "Servicios Básicos (Luz, Agua)"
+    type: "cost"
+    behavior: "fixed"
+    amount: 500000
+    periodicity: "monthly"
+    apply_during_setup: true # Se paga luz/agua mientras se adecúa el local
+
+  - id: "seguros"
+    name: "Seguros (Responsabilidad Civil)"
+    type: "cost"
+    behavior: "fixed"
+    amount: 150000
+    periodicity: "monthly"
+    apply_during_setup: true
+
+  - id: "marketing"
+    name: "Marketing y Publicidad"
+    type: "cost"
+    behavior: "fixed"
+    amount: 300000
+    periodicity: "monthly"
+    apply_during_setup: true # Publicidad de expectativa antes de abrir
+
+  - id: "mantencion"
+    name: "Mantención y Aseo"
+    type: "cost"
+    behavior: "fixed"
+    amount: 300000
+    periodicity: "monthly"
+    apply_during_setup: false
+
+  # === EGRESOS VARIABLES ===
+  - id: "costo_insumos"
+    name: "Costo Variable Insumos Snacks"
+    type: "cost"
+    behavior: "variable"
+    unit_value: 300
+    quantity_formula: "(ninos_dia_semana * 16) + (ninos_10min_finde * 60 * 8)"
+    grace_period: 0
